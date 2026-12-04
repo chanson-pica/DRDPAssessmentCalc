@@ -1,0 +1,1100 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light">
+
+<title>DRDP Rating Period Calculator</title>
+
+<style>
+:root{
+    --navy:#1265b2;
+    --blue:#2f75b5;
+    --light:#eef5fb;
+    --green:#e2f0d9;
+    --amber:#fff2cc;
+    --red:#fce4d6;
+    --gray:#667085;
+    --border:#d0d5dd;
+}
+
+*{
+    box-sizing:border-box;
+}
+
+body{
+    margin:0;
+    font-family:Arial,Helvetica,sans-serif;
+    background:#f5f7fa;
+    color:#1e293b;
+}
+
+.wrap{
+    max-width:1050px;
+    margin:32px auto;
+    padding:0 18px;
+}
+
+header{
+    background:var(--navy);
+    color:white;
+    padding:24px 28px;
+    border-radius:14px 14px 0 0;
+}
+
+header h1{
+    margin:0;
+    font-size:27px;
+}
+
+header p{
+    margin:7px 0 0;
+    color:#dbe7f5;
+}
+
+.panel{
+    background:white;
+    border:1px solid #e1e6ec;
+    border-top:0;
+    padding:26px 28px;
+}
+
+.inputs{
+    display:grid;
+    grid-template-columns:minmax(280px,1fr) minmax(300px,1fr);
+    gap:24px;
+    align-items:start;
+}
+
+.field label{
+    display:block;
+    font-weight:700;
+    margin-bottom:7px;
+}
+
+.field input[type="date"]{
+    width:100%;
+    padding:11px 12px;
+    border:1px solid var(--border);
+    border-radius:8px;
+    font-size:16px;
+}
+
+.field input[type="date"]:focus{
+    outline:2px solid #8bbce8;
+    outline-offset:1px;
+}
+
+.hint{
+    font-size:13px;
+    color:var(--gray);
+    margin-top:6px;
+}
+
+.program-options{
+    display:flex;
+    gap:10px;
+    flex-wrap:wrap;
+}
+
+.program-option{
+    position:relative;
+    flex:1;
+    min-width:130px;
+}
+
+.program-option input{
+    position:absolute;
+    opacity:0;
+    pointer-events:none;
+}
+
+.program-option label{
+    display:block;
+    border:2px solid var(--border);
+    border-radius:9px;
+    padding:12px 14px;
+    text-align:center;
+    cursor:pointer;
+    font-weight:700;
+    background:#fff;
+}
+
+.program-option input:checked + label{
+    border-color:var(--blue);
+    background:var(--light);
+    color:var(--navy);
+}
+
+.program-title{
+    color:#c00000;
+    font-size:16px;
+    font-weight:700;
+}
+
+.school-year{
+    display:none;
+    margin-top:18px;
+    padding:10px 14px;
+    text-align:center;
+    font-size:18px;
+    font-weight:700;
+    color:#17365d;
+    background:#eef5fb;
+    border:1px solid #c8dcef;
+    border-radius:8px;
+}
+
+.school-year.date-error{
+    display:block;
+    color:#c00000;
+    background:#fff0f0;
+    border:1px solid #f8b4b4;
+}
+
+.actions{
+    display:flex;
+    gap:10px;
+    margin:22px 0 5px;
+}
+
+.actions button{
+    border:0;
+    border-radius:8px;
+    padding:10px 17px;
+    font-weight:700;
+    cursor:pointer;
+}
+
+.reset{
+    background:#e7ebef;
+    color:#344054;
+}
+
+.print{
+    background:var(--blue);
+    color:white;
+}
+
+.error{
+    display:none;
+    background:#fff0f0;
+    border:1px solid #f8b4b4;
+    color:#8a1c1c;
+    padding:12px 14px;
+    border-radius:8px;
+    margin-top:18px;
+}
+
+.results{
+    display:none;
+    margin-top:25px;
+}
+
+.results h2{
+    font-size:20px;
+    color:var(--navy);
+    margin:0;
+}
+
+.results-heading{
+    display:flex;
+    align-items:center;
+    gap:10px;
+    flex-wrap:wrap;
+    margin:25px 0 13px;
+}
+
+.child-name{
+    width:300px;
+    max-width:100%;
+    padding:8px 10px;
+    border:1px solid var(--border);
+    border-radius:7px;
+    font-size:18px;
+}
+
+.cards{
+    display:grid;
+    grid-template-columns:repeat(3,1fr);
+    gap:15px;
+}
+
+.card{
+    border:1px solid var(--border);
+    border-radius:10px;
+    overflow:hidden;
+}
+
+.card h3{
+    background:var(--light);
+    color:var(--navy);
+    margin:0;
+    padding:12px 14px;
+    font-size:17px;
+}
+
+.card.notdue h3{
+    background:var(--red);
+}
+
+.card-body{
+    padding:14px;
+}
+
+.row{
+    display:flex;
+    justify-content:space-between;
+    gap:14px;
+    padding:7px 0;
+    border-bottom:1px solid #edf0f3;
+}
+
+.row:last-child{
+    border-bottom:0;
+}
+
+.row span:first-child{
+    color:#667085;
+}
+
+.row strong{
+    text-align:right;
+}
+
+.cutoff{
+    margin-top:15px;
+    padding:11px 13px;
+    border-radius:8px;
+    font-size:14px;
+}
+
+.cutoff.spring{
+    background:#e2f0d9 !important;
+}
+
+.cutoff.summer{
+    background:#fff2cc !important;
+}
+
+.cutoff.none{
+    background:#f2f4f7 !important;
+}
+
+.instructions{
+    background:white;
+    border:1px solid #e1e6ec;
+    border-top:0;
+    border-radius:0 0 14px 14px;
+    padding:24px 28px;
+}
+
+.instructions h2{
+    font-size:18px;
+    color:var(--navy);
+    margin-top:0;
+}
+
+.instructions li{
+    margin:9px 0;
+    line-height:1.45;
+}
+
+.privacy{
+    margin-top:18px;
+    padding:12px 14px;
+    background:#f8fafc;
+    border-left:4px solid var(--blue);
+    font-size:13px;
+    color:#475467;
+}
+
+.footer{
+    text-align:center;
+    margin:16px;
+    color:#667085;
+    font-size:12px;
+    line-height:1.6;
+}
+
+.footer a{
+    color:var(--navy);
+    font-weight:700;
+}
+
+@media(max-width:750px){
+    .inputs,
+    .cards{
+        grid-template-columns:1fr;
+    }
+
+    .actions{
+        flex-wrap:wrap;
+    }
+}
+
+@page{
+    size:landscape;
+    margin:0.5in;
+}
+
+@media print{
+    body{
+        background:#fff;
+    }
+
+    .wrap{
+        margin:0 auto;
+        max-width:1050px;
+    }
+
+    .cards{
+        display:grid !important;
+        grid-template-columns:repeat(3,1fr) !important;
+        gap:15px !important;
+    }
+
+    .card{
+        break-inside:avoid;
+        page-break-inside:avoid;
+    }
+
+    .actions,
+    .instructions,
+    .footer,
+    .hint,
+    .program-hint{
+        display:none !important;
+    }
+
+    header,
+    .panel{
+        border-color:#aaa;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<div class="wrap">
+
+<header>
+   <h1 id="calculatorTitle">DRDP Rating Period Calculator</h1>
+    <p>Generate unique assessment periods by Entry Date and Program Type.</p>
+</header>
+
+<section class="panel">
+
+<div class="inputs">
+
+    <div class="field">
+        <label for="entry">Date of Entry</label>
+        <input
+            id="entry"
+            type="date"
+            aria-label="Date of Entry calendar picker"
+        >
+        <div class="hint">
+            Click the calendar icon to select the Date of Entry.
+        </div>
+    </div>
+
+    <div class="field">
+       <label class="program-title">Select Program Type</label>
+
+        <div class="program-options">
+
+            <div class="program-option">
+                <input
+                    id="fullYear"
+                    name="programYear"
+                    type="radio"
+                    value="full"
+                    checked
+                >
+                <label for="fullYear">Full Year</label>
+            </div>
+
+            <div class="program-option">
+                <input
+                    id="partYear"
+                    name="programYear"
+                    type="radio"
+                    value="part"
+                >
+                <label for="partYear">Part Year</label>
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+
+<div
+    id="schoolYearDisplay"
+    class="school-year"
+    aria-live="polite"
+></div>
+
+<div
+    id="error"
+    class="error"
+    role="alert"
+></div>
+
+<div class="actions">
+
+    <button
+        class="reset"
+        id="reset"
+        type="button"
+    >
+        Reset
+    </button>
+
+    <button
+        class="print"
+        id="print"
+        type="button"
+    >
+        Print Results
+    </button>
+
+    <span class="hint" style="align-self:center">
+        Opens the browser print command. You can also press
+        <strong>Ctrl+P</strong>.
+    </span>
+
+</div>
+
+<div class="results-heading">
+    <h2>Calculated Rating Periods For:</h2>
+
+    <input
+        id="childName"
+        class="child-name"
+        type="text"
+        maxlength="30"
+        placeholder="Optional Child Name"
+        title="Optional Child Name"
+        aria-label="Optional Child Name"
+    >
+</div>
+
+<div
+    id="results"
+    class="results"
+>
+    <div
+        class="cards"
+        id="cards"
+    ></div>
+
+    <div
+        class="cutoff"
+        id="chosenCutoff"
+    ></div>
+</div>
+
+</section>
+
+<section class="instructions">
+
+<h2>Instructions</h2>
+
+<ul>
+    <li>
+        After completing the first 60-day assessment, ChildPlus will assign
+        the next available rating period. If the due date for the next
+        assessment is in less than 60 days, use this calculator to generate
+        new due dates for the remaining assessment(s).
+    </li>
+
+    <li>
+        Enter the Date of Entry and choose Full Year or Part Year. The Spring
+        and Summer cutoff dates are built into the calculator and do not need
+        to be entered by staff. Additional assessment periods generate when
+        applicable. No assessment period is less than 60 calendar days; a
+        period that cannot meet that minimum is shown as
+        <strong>Not Due</strong>.
+    </li>
+
+    <li>
+        Assessment periods end by the appropriate cutoff date so time remains
+        for DRDP Parent Conferences.
+    </li>
+</ul>
+
+<div class="privacy">
+    <strong>Privacy:</strong>
+    This calculator runs entirely in your browser. It does not transmit,
+    upload, save, or send the dates or child name you enter anywhere.
+    Closing or resetting the page clears the entered information.
+</div>
+
+</section>
+
+<div class="footer">
+    Self-contained version. No external scripts, libraries, fonts, APIs,
+    cookies, or network connections are used.
+    <br>
+    Email
+    <a href="mailto:hs-helpdesk@capk.org">hs-helpdesk@capk.org</a>
+    if you encounter any errors with this calculator.
+</div>
+
+</div>
+
+<script>
+'use strict';
+
+// ============================================================
+// ANNUAL CUTOFF DATES - UPDATE THESE FOUR VALUES EACH YEAR
+// Format: YYYY-MM-DD
+// ============================================================
+
+const ANNUAL_CUTOFFS = {
+    full: {
+        spring: '2027-04-09',
+        summer: '2027-06-25'
+    },
+    part: {
+        spring: '2027-04-09',
+        summer: '2027-05-07'
+    }
+};
+
+// ============================================================
+
+const DAY = 86400000;
+
+function parseDate(value) {
+    if (!value) {
+        return null;
+    }
+
+    const parts = value.split('-').map(Number);
+
+    return new Date(
+        Date.UTC(
+            parts[0],
+            parts[1] - 1,
+            parts[2]
+        )
+    );
+}
+
+function addDays(date, numberOfDays) {
+    return new Date(
+        date.getTime() + numberOfDays * DAY
+    );
+}
+
+function daysInclusive(startDate, endDate) {
+    return Math.round(
+        (endDate - startDate) / DAY
+    ) + 1;
+}
+
+function fmt(date) {
+    if (!date) {
+        return '';
+    }
+
+    return new Intl.DateTimeFormat(
+        'en-US',
+        {
+            timeZone: 'UTC',
+            month: 'numeric',
+            day: 'numeric',
+            year: 'numeric'
+        }
+    ).format(date);
+}
+
+/*
+School year assumption:
+
+July 1 through June 30
+
+Examples:
+8/15/2026 = 2026-2027
+1/15/2027 = 2026-2027
+6/25/2027 = 2026-2027
+7/1/2027 = 2027-2028
+*/
+
+function getSchoolYear(date) {
+    const calendarYear = date.getUTCFullYear();
+    const month = date.getUTCMonth() + 1;
+
+    if (month >= 7) {
+        return {
+            start: calendarYear,
+            end: calendarYear + 1,
+            label: `${calendarYear}-${calendarYear + 1}`
+        };
+    }
+
+    return {
+        start: calendarYear - 1,
+        end: calendarYear,
+        label: `${calendarYear - 1}-${calendarYear}`
+    };
+}
+
+function clearSchoolYearDisplay() {
+    const schoolYearDisplay =
+        document.getElementById('schoolYearDisplay');
+
+    document.getElementById('calculatorTitle').textContent =
+        'DRDP Rating Period Calculator';
+
+    schoolYearDisplay.textContent = '';
+    schoolYearDisplay.className = 'school-year';
+    schoolYearDisplay.style.display = 'none';
+}
+
+function showSchoolYear(schoolYearLabel) {
+    const schoolYearDisplay =
+        document.getElementById('schoolYearDisplay');
+
+    document.getElementById('calculatorTitle').textContent =
+        `DRDP Rating Period Calculator | ${schoolYearLabel}`;
+
+    schoolYearDisplay.textContent = '';
+    schoolYearDisplay.className = 'school-year';
+    schoolYearDisplay.style.display = 'none';
+}
+
+function showSchoolYearError(
+    entrySchoolYear,
+    cutoffSchoolYear
+) {
+    const schoolYearDisplay =
+        document.getElementById('schoolYearDisplay');
+
+    schoolYearDisplay.textContent =
+        `DATE ERROR - The Date of Entry is in school year ` +
+        `${entrySchoolYear}, but this calculator contains ` +
+        `cutoff dates for school year ${cutoffSchoolYear}.`;
+
+    schoolYearDisplay.className =
+        'school-year date-error';
+
+    schoolYearDisplay.style.display = 'block';
+}
+
+function calculate(
+    entry,
+    spring,
+    summer
+) {
+    const a1Start = entry;
+    const a1End = addDays(entry, 59);
+
+    let cutoff = null;
+    let cutoffName = '';
+
+    const fromSecondStart =
+        addDays(a1End, 1);
+
+    const springDays =
+        daysInclusive(
+            fromSecondStart,
+            spring
+        );
+
+    const summerDays =
+        daysInclusive(
+            fromSecondStart,
+            summer
+        );
+
+    const halfSpring =
+        Math.trunc(springDays / 2);
+
+    const halfSummer =
+        Math.trunc(summerDays / 2);
+
+    if (
+        halfSpring >= 60 &&
+        springDays - halfSpring >= 60
+    ) {
+        cutoff = spring;
+        cutoffName = 'Spring Cutoff';
+    }
+    else if (
+        halfSummer >= 60 &&
+        summerDays - halfSummer >= 60
+    ) {
+        cutoff = summer;
+        cutoffName = 'Summer Cutoff';
+    }
+    else if (springDays >= 60) {
+        cutoff = spring;
+        cutoffName = 'Spring Cutoff';
+    }
+    else if (summerDays >= 60) {
+        cutoff = summer;
+        cutoffName = 'Summer Cutoff';
+    }
+
+    let a2End = null;
+
+    if (cutoff) {
+        const available =
+            daysInclusive(
+                fromSecondStart,
+                cutoff
+            );
+
+        const half =
+            Math.trunc(available / 2);
+
+        if (half >= 60) {
+            a2End =
+                addDays(
+                    fromSecondStart,
+                    half - 1
+                );
+        }
+        else {
+            a2End = cutoff;
+        }
+    }
+
+    const a3Start =
+        (
+            a2End &&
+            a2End.getTime() !== cutoff.getTime()
+        )
+            ? addDays(a2End, 1)
+            : null;
+
+    const a3End =
+        a3Start
+            ? cutoff
+            : null;
+
+    const a1Due =
+        daysInclusive(
+            a1Start,
+            a1End
+        ) >= 60 &&
+        a1End <= summer;
+
+    return {
+        cutoff,
+        cutoffName,
+        periods: [
+            {
+                name: '1st Assessment',
+                start: a1Start,
+                end: a1End,
+                due: a1Due
+            },
+            {
+                name: '2nd Assessment',
+                start: cutoff
+                    ? fromSecondStart
+                    : null,
+                end: a2End,
+                due: !!(
+                    cutoff &&
+                    a2End &&
+                    daysInclusive(
+                        fromSecondStart,
+                        a2End
+                    ) >= 60
+                )
+            },
+            {
+                name: '3rd Assessment',
+                start: a3Start,
+                end: a3End,
+                due: !!(
+                    a3Start &&
+                    a3End &&
+                    daysInclusive(
+                        a3Start,
+                        a3End
+                    ) >= 60
+                )
+            }
+        ]
+    };
+}
+
+function render() {
+    const error =
+        document.getElementById('error');
+
+    const results =
+        document.getElementById('results');
+
+    error.style.display = 'none';
+    error.textContent = '';
+
+    const entry =
+        parseDate(
+            document.getElementById('entry').value
+        );
+
+    const program =
+        document.querySelector(
+            'input[name="programYear"]:checked'
+        ).value;
+
+    const cutoffConfiguration =
+        ANNUAL_CUTOFFS[program];
+
+    const spring =
+        parseDate(
+            cutoffConfiguration.spring
+        );
+
+    const summer =
+        parseDate(
+            cutoffConfiguration.summer
+        );
+
+    if (!entry) {
+        results.style.display = 'none';
+        clearSchoolYearDisplay();
+        return;
+    }
+
+    const entrySchoolYear =
+        getSchoolYear(entry);
+
+    const springSchoolYear =
+        getSchoolYear(spring);
+
+    const summerSchoolYear =
+        getSchoolYear(summer);
+
+    const cutoffsMatchEachOther =
+        springSchoolYear.label ===
+        summerSchoolYear.label;
+
+    const entryMatchesCutoffs =
+        entrySchoolYear.label ===
+        springSchoolYear.label;
+
+    if (
+        !cutoffsMatchEachOther ||
+        !entryMatchesCutoffs
+    ) {
+        const cutoffSchoolYear =
+            cutoffsMatchEachOther
+                ? springSchoolYear.label
+                : 'mismatched cutoff years';
+
+        showSchoolYearError(
+            entrySchoolYear.label,
+            cutoffSchoolYear
+        );
+
+        error.textContent =
+            'The Date of Entry does not match the school year ' +
+            'stored in this calculator. Verify the entry date or ' +
+            'contact the Head Start Help Desk.';
+
+        error.style.display = 'block';
+        results.style.display = 'none';
+
+        return;
+    }
+
+    showSchoolYear(
+        entrySchoolYear.label
+    );
+
+    if (
+        entry > summer ||
+        spring > summer
+    ) {
+        error.textContent =
+            'The Date of Entry falls after the selected ' +
+            'program schedule’s Summer Cutoff. Verify the ' +
+            'entry date or program schedule.';
+
+        error.style.display = 'block';
+        results.style.display = 'none';
+
+        return;
+    }
+
+    const output =
+        calculate(
+            entry,
+            spring,
+            summer
+        );
+
+    const cards =
+        document.getElementById('cards');
+
+    cards.innerHTML = '';
+
+    output.periods.forEach(
+        (period, index) => {
+            const due = period.due;
+
+            const card =
+                document.createElement('div');
+
+            card.className =
+                'card' +
+                (
+                    due
+                        ? ''
+                        : ' notdue'
+                );
+
+            card.innerHTML = `
+                <h3>
+                    ${due ? <a href="https://linkprotect.cudasvc.com/url?a=https%3a%2f%2fperiod.name&c=E,1,lnaWflMzxFr79GJNPeMhs6UibYgc5zmxhoQMa5OHwlgyIIlN4p-mC62vV5w3PEU4kCxcf7jRH_Ato6WM9ZJxs3ISQMCOQaUxi-XIyvIrcbJT4e5jzuSjDis,&typo=1&ancr_add=1">period.name</a> : 'Not Due'}
+                </h3>
+
+                <div class="card-body">
+
+                    <div class="row">
+                        <span>Assessment</span>
+                        <strong>${index + 1}</strong>
+                    </div>
+
+                    <div class="row">
+                        <span>Start</span>
+                        <strong>
+                            ${due ? fmt(period.start) : '—'}
+                        </strong>
+                    </div>
+
+                    <div class="row">
+                        <span>End</span>
+                        <strong>
+                            ${due ? fmt(period.end) : '—'}
+                        </strong>
+                    </div>
+
+                    <div class="row">
+                        <span>Calendar Days</span>
+                        <strong>
+                            ${
+                                due
+                                    ? daysInclusive(
+                                        period.start,
+                                        period.end
+                                      )
+                                    : '—'
+                            }
+                        </strong>
+                    </div>
+
+                </div>
+            `;
+
+            cards.appendChild(card);
+        }
+    );
+
+    const banner =
+        document.getElementById('chosenCutoff');
+
+    banner.className =
+        'cutoff ' +
+        (
+            output.cutoffName ===
+            'Summer Cutoff'
+                ? 'summer'
+                : output.cutoffName ===
+                  'Spring Cutoff'
+                    ? 'spring'
+                    : 'none'
+        );
+
+    banner.innerHTML =
+        output.cutoff
+            ? `<strong>Cutoff period used:</strong> ` +
+              `${output.cutoffName} &nbsp; ` +
+              `${fmt(output.cutoff)}`
+            : `<strong>Remaining assessments:</strong> ` +
+              `No qualifying 60-day period is available ` +
+              `before the Spring or Summer cutoff.`;
+
+    results.style.display = 'block';
+}
+
+document
+    .getElementById('entry')
+    .addEventListener(
+        'change',
+        render
+    );
+
+document
+    .querySelectorAll(
+        'input[name="programYear"]'
+    )
+    .forEach(
+        element =>
+            element.addEventListener(
+                'change',
+                render
+            )
+    );
+
+document
+    .getElementById('reset')
+    .addEventListener(
+        'click',
+        () => {
+            document
+                .getElementById('entry')
+                .value = '';
+
+            document
+                .getElementById('childName')
+                .value = '';
+
+            document
+                .getElementById('fullYear')
+                .checked = true;
+
+            document
+                .getElementById('results')
+                .style.display = 'none';
+
+            document
+                .getElementById('error')
+                .style.display = 'none';
+
+            document
+                .getElementById('error')
+                .textContent = '';
+
+            clearSchoolYearDisplay();
+
+            document
+                .getElementById('entry')
+                .focus();
+        }
+    );
+
+document
+    .getElementById('print')
+    .addEventListener(
+        'click',
+        function () {
+            window.print();
+        }
+    );
+</script>
+
+</body>
+</html>
